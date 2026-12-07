@@ -1,6 +1,6 @@
 ---
 name: lf-postgres
-description: Log a Lingua Franca federation to Postgres with the PgEventLog reactor and check the run in SQL by logical tag. Use when asked to "log a reactor to Postgres", "add PgEventLog", "check replicas agree", "verify determinism or replay of a federation", "measure lag or maxwait", or when a Lingua Franca program that imports lf-postgres fails to compile, link or finish.
+description: Start here for any Lingua Franca project that uses Postgres. Routes to the right tool for each job (new project from the lf-boilerplates template, schema changes with pgpm, database tests with pgsql-test) and covers the Lingua Franca side itself, logging a federation with the PgEventLog reactor and checking the run in SQL by logical tag. Use when asked to "start a Lingua Franca project with Postgres", "log a reactor to Postgres", "add PgEventLog", "check replicas agree", "verify determinism or replay of a federation", "measure lag or maxwait", or when a Lingua Franca program that imports lf-postgres fails to compile, link or finish.
 compatibility: Lingua Franca C target (lfc 0.13.0), libpq, CMake, PostgreSQL 14+, pgpm
 metadata:
   author: constructive-io
@@ -15,7 +15,51 @@ does all the coordination, and the order rows arrive in means nothing.
 
 - Source and worked examples: https://github.com/constructive-io/lf-postgres
 - Schema on npm: `@pgpm/lf-postgres`
-- Project template: `pgpm init workspace --repo constructive-io/lf-boilerplates`
+
+## Which skill for what
+
+This skill is the entry point: it is the only one you need to install, and it sends each
+job to the right place. Read the skill named in the table before doing that job.
+
+A project made from the template already has `pgpm` and `constructive-testing` installed
+in `.agents/skills/`. If either is missing, install it before continuing:
+
+```sh
+npx skills add https://github.com/constructive-io/constructive --skill pgpm --skill constructive-testing
+```
+
+| Task | Where to go |
+| --- | --- |
+| Start a new project | `pgpm init workspace --repo constructive-io/lf-boilerplates`, then `make setup db build verify` (see below) |
+| Add the log to an existing pgpm workspace | `pgpm install @pgpm/lf-postgres`, then "Logging from a reactor" below |
+| Add a module to a project | `pgpm init` inside the workspace, then the `pgpm` skill |
+| Add a table, view or function; deploy, revert, package, publish | `pgpm` skill |
+| Write or change a database test | `constructive-testing` skill (pgsql-test) |
+| Write a reactor, log it, check a run, fix a federation that stalls | this skill |
+
+## Starting a new project
+
+```sh
+npm install -g pgpm
+pgpm init workspace --repo constructive-io/lf-boilerplates
+cd my-project
+make setup db build verify
+```
+
+That gives a federation in `src/` that already logs through `PgEventLog`, a `checks` module
+for the project's own SQL, a pgsql-test suite, and CI that runs all of it. Needs `lfc`
+0.13.0, CMake, a C compiler, the libpq headers, pnpm 11 and a running Postgres.
+
+| Command | What it does |
+| --- | --- |
+| `make setup` | Installs dependencies and the `@pgpm/lf-postgres` schema, fetches the reactor library |
+| `make db` | Creates the database and deploys the modules |
+| `make build` | Compiles the federation with `lfc` |
+| `make verify` | Runs it and checks consistency, determinism and replay in SQL |
+| `make test` | Runs the pgsql-test suite |
+
+Work from there: change the reactors in `src/`, add project SQL to `packages/checks` with
+the `pgpm` skill, and cover it with a test using the `constructive-testing` skill.
 
 ## The schema
 
