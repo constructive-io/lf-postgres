@@ -156,10 +156,11 @@ managed block and `pnpm run policy:check` will fail.
 
 ### Working with an AI agent
 
-Two skills are installed under `.agents/skills/`:
+Three skills are installed under `.agents/skills/`:
 
 | Skill | What it covers |
 | --- | --- |
+| `lf-postgres` | Logging a Lingua Franca federation with `PgEventLog`, checking the run in SQL by logical tag, known pitfalls |
 | `pgpm` | pgpm's commands, the deploy/revert/verify pattern, plan files, dependencies and CI |
 | `constructive-testing` | Writing database tests with pgsql-test: isolated databases, seeding, transactions, snapshots |
 
@@ -170,6 +171,7 @@ For an agent that looks elsewhere — Claude Code reads `.claude/skills/` — ei
 at the `SKILL.md` files directly, or install the skills into the location it expects:
 
 ```sh
+npx skills add https://github.com/constructive-io/lf-postgres --skill lf-postgres
 npx skills add https://github.com/constructive-io/constructive --skill pgpm --skill constructive-testing
 ```
 

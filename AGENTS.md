@@ -6,28 +6,22 @@ developed as versioned modules under `packages/`, each with a `pgpm.plan` and ma
 
 ## Skills
 
-Two skills are installed in this repo:
+Three skills are installed in this repo, each a `SKILL.md` with `references/` where needed:
 
-```
-.agents/skills/
-├── pgpm/                  # migrations: concepts, commands, plan format, dependencies, CI
-│   ├── SKILL.md           # start here
-│   └── references/
-└── constructive-testing/  # database tests with pgsql-test: seeding, transactions, snapshots
-    ├── SKILL.md           # start here
-    └── references/
-```
+| Skill | Read it before |
+| --- | --- |
+| `.agents/skills/lf-postgres/SKILL.md` | Touching a `.lf` file, `PgEventLog`, or the SQL that checks a run |
+| `.agents/skills/pgpm/SKILL.md` | Writing SQL or running migrations |
+| `.agents/skills/constructive-testing/SKILL.md` | Writing or changing a pgsql-test test under `__tests__/` |
 
-Read `.agents/skills/pgpm/SKILL.md` before writing SQL or running migrations, and
-`.agents/skills/constructive-testing/SKILL.md` before writing or changing a test under
-`__tests__/`. Follow their links into `references/` for the task at hand. They are the
-source of truth for this workspace's conventions — prefer them over guessing commands or
-file layouts.
+They are the source of truth for this workspace's conventions — prefer them over guessing
+commands or file layouts.
 
 If your agent does not discover `.agents/skills/` on its own, point it at the `SKILL.md`
 files directly, or install the skills wherever your tool expects them:
 
 ```sh
+npx skills add https://github.com/constructive-io/lf-postgres --skill lf-postgres
 npx skills add https://github.com/constructive-io/constructive --skill pgpm --skill constructive-testing
 ```
 
