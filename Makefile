@@ -11,6 +11,8 @@ db:
 build:
 	lfc src/BankLog.lf
 	lfc src/BankLogActor.lf
+	lfc src/GridLog.lf
+	lfc src/BoundedLog.lf
 
 run:
 	./bin/BankLog
@@ -32,9 +34,9 @@ check:
 check-actor:
 	@psql -v federation=bank-actor -f src/check-actor.sql
 
-# The claims the bank demo makes, each checked against the log of a real run.
+# The claims the examples make, each checked against the log of a real run.
 verify:
-	./scripts/verify.sh
+	bash scripts/verify.sh
 
 test:
 	pnpm -r test

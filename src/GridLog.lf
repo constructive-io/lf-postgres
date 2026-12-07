@@ -1,0 +1,96 @@
+// Adapted from lf-lang/lf-tutorial-handson-2026 (src/Step3_Timestamps.lf), BSD 2-Clause, (c) 2026 Chadlia Jerad.
+/**
+ * The power-grid tutorial's step 3 with each grid manager logging its balance to Postgres.
+ *
+ * Changes from the tutorial: the run stops after 10 s, New York's commands are offset by 250 ms
+ * so that no two commands share a tag, and each manager's output also goes to a PgEventLog.
+ *
+ * Because the commands never coincide, a manager that sees one command at tag t cannot know the
+ * other input is absent, so it waits `maxwait` of physical time before reacting. The log shows
+ * both effects: the two managers agree at every tag, and every balance is recorded about
+ * `maxwait` behind its tag. `make verify` checks both.
+ */
+target C {
+  coordination: decentralized,
+  timeout: 10 s
+}
+
+import PgEventLog from "lib/PgEventLog.lf"
+
+preamble {=
+  #define MIN_SAFE_BALANCE (-200)
+=}
+
+reactor GridInterface(node_name: string = "Node", dispatch_at: time = 500 ms, curtail_at: time = 2 s) {
+  output command: int
+  input status: int
+
+  timer dispatch_timer(dispatch_at, 3 s)
+  timer curtail_timer(curtail_at, 3 s)
+
+  reaction(dispatch_timer) -> command {=
+    lf_set(command, 100);
+  =}
+
+  reaction(curtail_timer) -> command {=
+    lf_set(command, -80);
+  =}
+
+  reaction(status) {=
+    lf_print("%s balance: %d MW", self->node_name, status->value);
+  =} tardy
+}
+
+reactor GridManager {
+  input in1: int  // commands from California
+  input in2: int  // commands from New York
+  output out: int
+
+  state balance: int = 0
+
+  reaction(in1, in2) -> out {=
+    if (in1->is_present && self->balance + in1->value >= MIN_SAFE_BALANCE) {
+      self->balance += in1->value;
+    }
+    if (in2->is_present && self->balance + in2->value >= MIN_SAFE_BALANCE) {
+      self->balance += in2->value;
+    }
+    lf_set(out, self->balance);
+  =} tardy {=
+    // A tardy command means maxwait was too small: the log would no longer be consistent.
+    lf_print_error_and_exit("Tardy command at %lld ns", (long long) lf_time_logical_elapsed());
+  =}
+}
+
+reactor LoggedManager(name: string = "gm") {
+  input in1: int
+  input in2: int
+  output out: int
+  gm = new GridManager()
+  log = new PgEventLog(federation="grid", source=name, port="balance")
+  in1 -> gm.in1
+  in2 -> gm.in2
+  gm.out -> out
+  gm.out -> log.in
+}
+
+federated reactor {
+  // The consoles never wait: a status that arrives after its tag is handled as tardy.
+  @maxwait(0 s)
+  gi1 = new GridInterface(node_name="California")
+  @maxwait(0 s)
+  gi2 = new GridInterface(node_name="New York", dispatch_at = 750 ms, curtail_at = 2250 ms)
+
+  @maxwait(100 ms)
+  gm1 = new LoggedManager(name="gm1")
+  @maxwait(100 ms)
+  gm2 = new LoggedManager(name="gm2")
+
+  gi1.command -> gm1.in1
+  gi2.command -> gm2.in2
+  gi1.command -> gm2.in1
+  gi2.command -> gm1.in2
+
+  gm1.out -> gi1.status
+  gm2.out -> gi2.status
+}

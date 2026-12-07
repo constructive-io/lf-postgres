@@ -1,0 +1,73 @@
+// Adapted from lf-lang/cal-theorem (src/BoundedUnavailability.lf, CAReplica.lf, TimedClient.lf),
+// BSD 2-Clause, (c) 2021 The Lingua Franca Coordination Language.
+/**
+ * The CAL theorem example with bounded unavailability, ported to current LF syntax, with each
+ * platform logging its query responses to Postgres.
+ *
+ * Two platforms each hold a replica of a balance and update it every 100 ms. Updates reach the
+ * other platform `unavailability_bound` later in logical time, and a query is answered that same
+ * amount after it is asked. The price of the bound is that every answer is 30 ms late; what it
+ * buys is that both platforms give the same answer at every tag, as long as network latency stays
+ * under the bound. `make verify` checks both in SQL.
+ */
+target C {
+  coordination: decentralized,
+  // Stops between queries, so the last one (at 2.9 s) is still answered.
+  timeout: 2950 ms
+}
+
+import PgEventLog from "lib/PgEventLog.lf"
+
+reactor TimedClient(update_amount: int = 0, interval: time = 100 ms) {
+  timer trigger(0, interval)
+  output query: int
+  output update: int
+
+  reaction(trigger) -> query, update {=
+    lf_set(query, 1);
+    lf_set(update, self->update_amount);
+  =}
+}
+
+reactor CAReplica {
+  input local_update: int
+  input remote_update: int
+  input query: int
+  output response: int
+  state balance: int = 0
+
+  reaction(local_update, remote_update) {=
+    if (local_update->is_present) self->balance += local_update->value;
+    if (remote_update->is_present) self->balance += remote_update->value;
+  =} tardy {=
+    // Latency exceeded the bound: the replicas can no longer be shown consistent.
+    lf_print_error_and_exit("Tardy update at %lld ns", (long long) lf_time_logical_elapsed());
+  =}
+
+  reaction(query) -> response {=
+    lf_set(response, self->balance);
+  =}
+}
+
+reactor Platform(name: string = "p", update_amount: int = 0, unavailability_bound: time = 30 ms) {
+  input update: int
+  output publish: int
+  c = new TimedClient(update_amount = update_amount)
+  r = new CAReplica()
+  log = new PgEventLog(federation="bounded", source=name, port="balance")
+  c.query -> r.query after unavailability_bound
+  c.update -> r.local_update
+  c.update -> publish
+  update -> r.remote_update
+  r.response -> log.in
+}
+
+federated reactor(unavailability_bound: time = 30 ms) {
+  // No waiting in physical time: the logical delay on the connections is what makes this safe.
+  @maxwait(0 s)
+  a = new Platform(name="a", update_amount = 100, unavailability_bound = unavailability_bound)
+  @maxwait(0 s)
+  b = new Platform(name="b", update_amount = -20, unavailability_bound = unavailability_bound)
+  b.publish -> a.update after unavailability_bound
+  a.publish -> b.update after unavailability_bound
+}
