@@ -4,27 +4,25 @@ This is a [pgpm](https://www.npmjs.com/package/pgpm) workspace: PostgreSQL schem
 developed as versioned modules under `packages/`, each with a `pgpm.plan` and matching
 `deploy/`, `revert/`, and `verify/` SQL for every change.
 
-## The pgpm skill
+## Skills
 
-`pgpm init workspace` installed the `pgpm` skill into this repo:
+Three skills are installed in this repo, each a `SKILL.md` with `references/` where needed:
 
-```
-.agents/skills/pgpm/
-├── SKILL.md          # start here — concepts, commands, and a reference index
-└── references/       # cli, changes, plan format, dependencies, extensions,
-                      # docker, env, testing, publishing, ci-cd, troubleshooting, ...
-```
+| Skill | Read it before |
+| --- | --- |
+| `.agents/skills/lf-postgres/SKILL.md` | Touching a `.lf` file, `PgEventLog`, or the SQL that checks a run |
+| `.agents/skills/pgpm/SKILL.md` | Writing SQL or running migrations |
+| `.agents/skills/constructive-testing/SKILL.md` | Writing or changing a pgsql-test test under `__tests__/` |
 
-Read `.agents/skills/pgpm/SKILL.md` before writing SQL or running migrations, and follow
-its links into `references/` for the task at hand. It is the source of truth for this
-workspace's conventions — prefer it over guessing pgpm commands or file layouts.
+They are the source of truth for this workspace's conventions — prefer them over guessing
+commands or file layouts.
 
-If your agent does not discover `.agents/skills/` on its own, point it at
-`.agents/skills/pgpm/SKILL.md` directly, or install the skill wherever your tool expects
-it:
+If your agent does not discover `.agents/skills/` on its own, point it at the `SKILL.md`
+files directly, or install the skills wherever your tool expects them:
 
 ```sh
-npx skills add https://github.com/constructive-io/constructive --skill pgpm
+npx skills add https://github.com/constructive-io/lf-postgres --skill lf-postgres
+npx skills add https://github.com/constructive-io/constructive --skill pgpm --skill constructive-testing
 ```
 
 ## Ground rules

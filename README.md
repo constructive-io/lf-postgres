@@ -20,6 +20,23 @@ the same trace, how far did physical time lag logical time.
 
 Postgres only records. Lingua Franca still does all the coordination.
 
+## Start a new project
+
+The quickest way to use this is the
+[lf-boilerplates](https://github.com/constructive-io/lf-boilerplates) template: one command
+gives you a Lingua Franca federation that logs to Postgres, with the checks and CI already
+set up.
+
+```sh
+npm install -g pgpm
+pgpm init workspace --repo constructive-io/lf-boilerplates
+cd my-project
+make setup db build verify
+```
+
+The rest of this page is for running the examples in this repository, or adding the log to
+a program you already have.
+
 ## What is here
 
 | Path | What it is |
@@ -139,17 +156,23 @@ managed block and `pnpm run policy:check` will fail.
 
 ### Working with an AI agent
 
-`pgpm init workspace` installed the `pgpm` skill at `.agents/skills/pgpm/` — a guide to
-pgpm's commands, the deploy/revert/verify pattern, plan files, dependencies, testing, and
-CI. Agents that read `.agents/skills/` (Codex, Cursor, Gemini CLI, opencode, ...) pick it
-up automatically; see [AGENTS.md](./AGENTS.md).
+Three skills are installed under `.agents/skills/`:
+
+| Skill | What it covers |
+| --- | --- |
+| `lf-postgres` | Logging a Lingua Franca federation with `PgEventLog`, checking the run in SQL by logical tag, known pitfalls |
+| `pgpm` | pgpm's commands, the deploy/revert/verify pattern, plan files, dependencies and CI |
+| `constructive-testing` | Writing database tests with pgsql-test: isolated databases, seeding, transactions, snapshots |
+
+Agents that read `.agents/skills/` (Codex, Cursor, Gemini CLI, opencode, ...) pick them up
+automatically; see [AGENTS.md](./AGENTS.md).
 
 For an agent that looks elsewhere — Claude Code reads `.claude/skills/` — either point it
-at `.agents/skills/pgpm/SKILL.md` directly, or install the skill into the location it
-expects:
+at the `SKILL.md` files directly, or install the skills into the location it expects:
 
 ```sh
-npx skills add https://github.com/constructive-io/constructive --skill pgpm
+npx skills add https://github.com/constructive-io/lf-postgres --skill lf-postgres
+npx skills add https://github.com/constructive-io/constructive --skill pgpm --skill constructive-testing
 ```
 
 ### Prerequisites

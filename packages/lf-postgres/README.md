@@ -26,6 +26,10 @@ pgpm deploy --database your_db --createdb --package your-module --yes
 
 The reactor that writes to it lives in the [repository root](https://github.com/constructive-io/lf-postgres).
 
+Starting a new project? `pgpm init workspace --repo constructive-io/lf-boilerplates` sets up
+a Lingua Franca federation with this module already installed; see
+[lf-boilerplates](https://github.com/constructive-io/lf-boilerplates).
+
 ## Developing
 
 This module was generated with `pgpm init`. For a complete guide on creating and testing database modules, see [Creating Your First Module](https://constructive.io/learn/modular-postgres/creating-first-module).
