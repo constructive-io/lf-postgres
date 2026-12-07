@@ -34,6 +34,13 @@ cd my-project
 make setup db build verify
 ```
 
+Using a coding agent? One skill ties it together: how to start a project, log a reactor,
+change the schema and test it.
+
+```sh
+npx skills add https://github.com/constructive-io/lf-postgres --skill lf-postgres
+```
+
 The rest of this page is for running the examples in this repository, or adding the log to
 a program you already have.
 
@@ -160,7 +167,7 @@ Three skills are installed under `.agents/skills/`:
 
 | Skill | What it covers |
 | --- | --- |
-| `lf-postgres` | Logging a Lingua Franca federation with `PgEventLog`, checking the run in SQL by logical tag, known pitfalls |
+| `lf-postgres` | Start here. Routes each job to the right skill, and covers logging a federation with `PgEventLog` and checking the run in SQL by logical tag |
 | `pgpm` | pgpm's commands, the deploy/revert/verify pattern, plan files, dependencies and CI |
 | `constructive-testing` | Writing database tests with pgsql-test: isolated databases, seeding, transactions, snapshots |
 
@@ -172,8 +179,10 @@ at the `SKILL.md` files directly, or install the skills into the location it exp
 
 ```sh
 npx skills add https://github.com/constructive-io/lf-postgres --skill lf-postgres
-npx skills add https://github.com/constructive-io/constructive --skill pgpm --skill constructive-testing
 ```
+
+`lf-postgres` is the entry point: it routes each job to the other two and tells the agent
+how to fetch them if they are missing.
 
 ### Prerequisites
 

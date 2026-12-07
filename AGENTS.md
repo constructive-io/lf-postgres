@@ -10,7 +10,7 @@ Three skills are installed in this repo, each a `SKILL.md` with `references/` wh
 
 | Skill | Read it before |
 | --- | --- |
-| `.agents/skills/lf-postgres/SKILL.md` | Touching a `.lf` file, `PgEventLog`, or the SQL that checks a run |
+| `.agents/skills/lf-postgres/SKILL.md` | Anything else: start here. It routes to the other two, and covers `.lf` files, `PgEventLog` and the SQL that checks a run |
 | `.agents/skills/pgpm/SKILL.md` | Writing SQL or running migrations |
 | `.agents/skills/constructive-testing/SKILL.md` | Writing or changing a pgsql-test test under `__tests__/` |
 
@@ -22,8 +22,10 @@ files directly, or install the skills wherever your tool expects them:
 
 ```sh
 npx skills add https://github.com/constructive-io/lf-postgres --skill lf-postgres
-npx skills add https://github.com/constructive-io/constructive --skill pgpm --skill constructive-testing
 ```
+
+`lf-postgres` is the entry point: it routes each job to the other two and tells the agent
+how to fetch them if they are missing.
 
 ## Ground rules
 
