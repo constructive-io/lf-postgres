@@ -12,7 +12,8 @@
  */
 target C {
   coordination: decentralized,
-  timeout: 3 s
+  // Stops between queries, so the last one (at 2.9 s) is still answered.
+  timeout: 2950 ms
 }
 
 import PgEventLog from "lib/PgEventLog.lf"
