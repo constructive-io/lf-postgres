@@ -156,17 +156,21 @@ managed block and `pnpm run policy:check` will fail.
 
 ### Working with an AI agent
 
-`pgpm init workspace` installed the `pgpm` skill at `.agents/skills/pgpm/` — a guide to
-pgpm's commands, the deploy/revert/verify pattern, plan files, dependencies, testing, and
-CI. Agents that read `.agents/skills/` (Codex, Cursor, Gemini CLI, opencode, ...) pick it
-up automatically; see [AGENTS.md](./AGENTS.md).
+Two skills are installed under `.agents/skills/`:
+
+| Skill | What it covers |
+| --- | --- |
+| `pgpm` | pgpm's commands, the deploy/revert/verify pattern, plan files, dependencies and CI |
+| `constructive-testing` | Writing database tests with pgsql-test: isolated databases, seeding, transactions, snapshots |
+
+Agents that read `.agents/skills/` (Codex, Cursor, Gemini CLI, opencode, ...) pick them up
+automatically; see [AGENTS.md](./AGENTS.md).
 
 For an agent that looks elsewhere — Claude Code reads `.claude/skills/` — either point it
-at `.agents/skills/pgpm/SKILL.md` directly, or install the skill into the location it
-expects:
+at the `SKILL.md` files directly, or install the skills into the location it expects:
 
 ```sh
-npx skills add https://github.com/constructive-io/constructive --skill pgpm
+npx skills add https://github.com/constructive-io/constructive --skill pgpm --skill constructive-testing
 ```
 
 ### Prerequisites
