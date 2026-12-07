@@ -20,6 +20,23 @@ the same trace, how far did physical time lag logical time.
 
 Postgres only records. Lingua Franca still does all the coordination.
 
+## Start a new project
+
+The quickest way to use this is the
+[lf-boilerplates](https://github.com/constructive-io/lf-boilerplates) template: one command
+gives you a Lingua Franca federation that logs to Postgres, with the checks and CI already
+set up.
+
+```sh
+npm install -g pgpm
+pgpm init workspace --repo constructive-io/lf-boilerplates
+cd my-project
+make setup db build verify
+```
+
+The rest of this page is for running the examples in this repository, or adding the log to
+a program you already have.
+
 ## What is here
 
 | Path | What it is |
