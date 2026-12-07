@@ -1,0 +1,29 @@
+[package]
+name = "lf-postgres"
+version = "0.0.1"
+
+[lib]
+name = "lf-postgres"
+location = "src/lib"
+target = "C"
+platform = "Native"
+
+[lib.properties]
+
+[[app]]
+name = "BankLog"
+main = "src/BankLog.lf"
+target = "C"
+platform = "Native"
+
+[app.properties]
+
+[[app]]
+name = "BankLogActor"
+main = "src/BankLogActor.lf"
+target = "C"
+platform = "Native"
+
+[app.properties]
+
+[dependencies]

@@ -1,0 +1,31 @@
+// From lf-lang/lf-demos (federated-decentralized), BSD 2-Clause, (c) The Lingua Franca Coordination Language.
+target C
+
+/**
+ * Starting at time `offset`, generate a periodic output for a given number of repetitions. The
+ * value of the output is a string representation of the number given by `value`.
+ */
+reactor FinitePeriodicSource(
+    offset: time = 1 s,
+    period: time = 1 s,
+    value: int = 0,
+    repetitions: int = 4) {
+  preamble {=
+    #include <stdlib.h> // For asprintf
+    #include <string.h> // For strlen
+  =}
+  output out: int
+  logical action a
+  state count: int = 0
+
+  reaction(startup) -> a {=
+    lf_schedule(a, self->offset);
+  =}
+
+  reaction(a) -> out, a {=
+    lf_set(out, self->value);
+    if (self->count++ < self->repetitions - 1) {
+      lf_schedule(a, self->period);
+    }
+  =}
+}

@@ -8,8 +8,23 @@
   <a href="https://github.com/constructive-io/lf-postgres/actions/workflows/ci.yml">
     <img height="20" src="https://github.com/constructive-io/lf-postgres/actions/workflows/ci.yml/badge.svg" />
   </a>
-   <a href="https://www.npmjs.com/package/lf-postgres"><img height="20" src="https://img.shields.io/github/package-json/v/constructive-io/lf-postgres?filename=packages%2Flf-postgres%2Fpackage.json"/></a>
+   <a href="https://www.npmjs.com/package/@pgpm/lf-postgres"><img height="20" src="https://img.shields.io/github/package-json/v/constructive-io/lf-postgres?filename=packages%2Flf-postgres%2Fpackage.json"/></a>
 </p>
+
+Tag-keyed Postgres event log for [Lingua Franca](https://lf-lang.org) federations.
+
+```sh
+pgpm install @pgpm/lf-postgres
+pgpm deploy --database your_db --createdb --yes
+```
+
+| Object | Purpose |
+| --- | --- |
+| `lf.events` | One row per event, primary key `(federation, source, port, logical_time, microstep)` |
+| `lf.append(...)` | Inserts an event; returns `false` when that tag was already logged, so replays are no-ops |
+| `lf.trace` | Events in tag order with `lag_ns`, physical minus logical time |
+
+The reactor that writes to it lives in the [repository root](https://github.com/constructive-io/lf-postgres).
 
 ## Developing
 

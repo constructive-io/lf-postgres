@@ -1,0 +1,37 @@
+/**
+ * The lf-demos bank (Accounts3/Accounts5) with each account manager's balance logged to
+ * Postgres. Connections are logical with maxwait(forever), so both managers must log the
+ * same balance at every tag; `make check` asks Postgres whether they did.
+ */
+target C {
+  coordination: decentralized,
+  timeout: 10 s
+}
+
+import FinitePeriodicSource from "lib/FinitePeriodicSource.lf"
+import AccountManager from "lib/AccountManager.lf"
+import PgEventLog from "lib/PgEventLog.lf"
+
+reactor LoggedAccount(name: string = "a") {
+  input in1: int
+  input in2: int
+  a = new AccountManager()
+  log = new PgEventLog(federation="bank", source=name, port="balance")
+  in1 -> a.in1
+  in2 -> a.in2
+  a.out -> log.in
+}
+
+federated reactor {
+  w1 = new FinitePeriodicSource(offset = 1 s, period = 1 s, value=100, repetitions=8)
+  w2 = new FinitePeriodicSource(offset = 2 s, period = 2 s, value=-200, repetitions=4)
+  @maxwait(forever)
+  a1 = new LoggedAccount(name="a1")
+  @maxwait(forever)
+  a2 = new LoggedAccount(name="a2")
+
+  w1.out -> a1.in1
+  w2.out -> a2.in2
+  w1.out -> a2.in1
+  w2.out -> a1.in2
+}

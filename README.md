@@ -11,31 +11,61 @@
 </p>
 
 
-## Getting Started
+A Postgres event log for [Lingua Franca](https://lf-lang.org) federations.
 
-This workspace was generated with `pgpm init workspace`. For a complete guide on developing with pgpm workspaces, see [Workspaces: Organize Postgres](https://constructive.io/learn/modular-postgres/workspaces-organize-postgres).
+Reactors append what they see to one table, keyed by Lingua Franca's logical tag rather
+than by arrival order. The log then answers, in plain SQL, the questions a distributed
+run raises: did every replica see the same state at the same tag, did two runs produce
+the same trace, how far did physical time lag logical time.
 
-### Quick Start
+Postgres only records. Lingua Franca still does all the coordination.
+
+## What is here
+
+| Path | What it is |
+| --- | --- |
+| `src/lib/PgEventLog.lf` | C-target reactor: appends each input to `lf.events` at the current tag |
+| `src/BankLog.lf` | The [lf-demos](https://github.com/lf-lang/lf-demos/tree/main/federated-decentralized) bank with timestamped connections, logged |
+| `src/BankLogActor.lf` | The same bank with physical (actor-style) connections |
+| `src/check.sql` | Lists the tags where the two account managers disagree |
+| `packages/lf-postgres` | The schema, as the pgpm module [`@pgpm/lf-postgres`](./packages/lf-postgres), tested with [pgsql-test](https://www.npmjs.com/package/pgsql-test) |
+
+## Run the bank
+
+Needs [`lfc`](https://www.lf-lang.org/docs/installation) 0.13+, CMake, libpq headers
+(`libpq-dev` on Debian/Ubuntu), [`pgpm`](https://www.npmjs.com/package/pgpm) and a Postgres
+reachable through the standard `PG*` variables.
 
 ```sh
-# Install dependencies
+export PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=password
+make db build     # deploy the schema with pgpm, compile both federations
+make verify       # run the bank; check consistency, determinism and replay in SQL
+make run-actor check-actor   # the actor-style bank, and where its replicas disagree
+```
+
+## Use it in your own program
+
+Clone this repository into your project's `lf-packages/` directory (or point `LF_PACKAGES`
+at its parent), then:
+
+```
+import PgEventLog from <lf-postgres>
+
+log = new PgEventLog(federation="bank", source="a1", port="balance")
+a.out -> log.in
+```
+
+Install the schema into a pgpm workspace with `pgpm install @pgpm/lf-postgres`, or deploy
+it from here with `make db`. `PgEventLog` connects with the `PG*` environment variables.
+
+`AccountManager.lf` and `FinitePeriodicSource.lf` are taken from lf-demos (BSD 2-Clause).
+
+## Developing
+
+```sh
 pnpm install
-
-# Start PostgreSQL (requires Docker) and load its connection variables.
-# Already running your own PostgreSQL? Skip both lines and export
-# PGHOST/PGPORT/PGUSER/PGPASSWORD for a superuser instead.
-pgpm docker start
-eval "$(pgpm env)"
-
-# Create a module
-pgpm init
-
-# Navigate to your module and run tests
-cd packages/your-module
-pnpm test:watch
-
-# Audit every module's schema (security + performance grades, see safegres.config.js)
-pnpm run audit:db
+pnpm test                 # schema tests on pgsql-test
+pnpm run audit:db         # security and performance audit of the schema
 ```
 
 ### Auditing

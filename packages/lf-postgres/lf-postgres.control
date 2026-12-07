@@ -1,5 +1,5 @@
 # lf-postgres extension
-comment = 'lf-postgres extension'
+comment = 'Tag-keyed event log for Lingua Franca federations'
 default_version = '0.0.1'
 module_pathname = '$libdir/lf-postgres'
 relocatable = false
