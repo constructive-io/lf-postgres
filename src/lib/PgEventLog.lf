@@ -36,7 +36,8 @@ reactor PgEventLog(federation: string = "lf", source: string = "reactor", port: 
         "SELECT lf.append($1, $2, $3, $4::bigint, $5::int, $6::bigint, $7::bigint)",
         7, NULL, params, NULL, NULL, 0);
     if (PQresultStatus(r) != PGRES_TUPLES_OK) {
-      lf_print_error("PgEventLog: %s", PQerrorMessage(self->conn));
+      // A dropped event would make the log lie about the run, so stop instead.
+      lf_print_error_and_exit("PgEventLog: %s", PQerrorMessage(self->conn));
     }
     PQclear(r);
   =}

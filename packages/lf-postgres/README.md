@@ -15,7 +15,7 @@ Tag-keyed Postgres event log for [Lingua Franca](https://lf-lang.org) federation
 
 ```sh
 pgpm install @pgpm/lf-postgres
-pgpm deploy --database your_db --createdb --yes
+pgpm deploy --database your_db --createdb --package your-module --yes
 ```
 
 | Object | Purpose |
@@ -41,7 +41,7 @@ pnpm test
 pnpm test:watch
 
 # Deploy to a database
-pgpm deploy --database your_db --createdb --yes
+pgpm deploy --database your_db --createdb --package your-module --yes
 ```
 
 ## Auditing
