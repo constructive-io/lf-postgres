@@ -14,13 +14,15 @@ reset() { q -q <<< "DELETE FROM lf.events WHERE federation = :'federation'"; }
 ok() { echo "ok - $fed: $1"; }
 fail() { echo "not ok - $fed: $1"; exit 1; }
 
-# verify <federation> <binary>
+# verify <federation> <binary> <replicas>
 verify() {
   fed=$1
   reset
   "./bin/$2" > /dev/null
   n=$(count)
   [ "$n" -gt 0 ] || fail "the run logged nothing"
+  r=$(q <<< "SELECT count(DISTINCT source) FROM lf.events WHERE federation = :'federation'")
+  [ "$r" = "$3" ] || fail "$r of $3 replicas logged"
   [ -z "$(q -f src/check.sql)" ] || { psql -v federation="$fed" -f src/check.sql; fail "replicas disagree"; }
   first=$(trace)
   ok "consistent ($n events, replicas agree at every tag)"
@@ -36,17 +38,17 @@ verify() {
 }
 
 # Bank: managers wait as long as it takes (maxwait forever), so they agree but answer late.
-verify bank BankLog
+verify bank BankLog 2
 
 # Power grid: managers wait at most 100 ms. Every balance is logged at least that long after
 # its tag, and not much longer (SLACK_MS allows for a slow machine).
-verify grid GridLog
+verify grid GridLog 2
 late=$(q -v slack="${SLACK_MS:-400}" <<< "SELECT count(*) FROM lf.trace WHERE federation = :'federation' AND (lag_ns < 100e6 OR lag_ns > (100 + :slack) * 1e6)")
 [ "$late" = 0 ] || fail "$late balances logged outside maxwait .. maxwait + slack"
 ok "maxwait bound (every balance logged 100 ms to $((100 + ${SLACK_MS:-400})) ms after its tag)"
 
 # CAL theorem: answers are delayed by the 30 ms unavailability bound in logical time, and no more.
-verify bounded BoundedLog
+verify bounded BoundedLog 2
 off=$(q <<< "SELECT count(*) FROM lf.events WHERE federation = :'federation' AND logical_time % 100000000 <> 30000000")
 [ "$off" = 0 ] || fail "$off answers not exactly 30 ms after their query"
 ok "bounded unavailability (every query answered exactly 30 ms later in logical time)"
