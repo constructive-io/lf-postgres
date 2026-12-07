@@ -1,0 +1,29 @@
+{
+  "name": "lf-postgres",
+  "version": "0.0.1",
+  "author": "Dan Lynch <pyramation@gmail.com>",
+  "description": "lf-postgres",
+  "homepage": "https://github.com/constructive-io/lf-postgres",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "directory": "dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/constructive-io/lf-postgres"
+  },
+  "bugs": {
+    "url": "https://github.com/constructive-io/lf-postgres/issues"
+  },
+  "scripts": {
+    "lint": "eslint . --fix",
+    "test": "jest",
+    "test:watch": "jest --watchAll"
+  },
+  "keywords": [],
+  "devDependencies": {
+    "pgsql-test": "^5.9.7",
+    "makage": "^0.5.1"
+  }
+}
