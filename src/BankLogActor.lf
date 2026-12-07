@@ -1,0 +1,36 @@
+/**
+ * The same bank as BankLog.lf with physical (actor-style) connections: messages are handled
+ * in arrival order, so the two managers can log different balances for the same tag.
+ * `make check-actor` lists the tags where they did.
+ */
+target C {
+  coordination: decentralized,
+  keepalive: true,
+  timeout: 10 s
+}
+
+import FinitePeriodicSource from "lib/FinitePeriodicSource.lf"
+import AccountManager from "lib/AccountManager.lf"
+import PgEventLog from "lib/PgEventLog.lf"
+
+reactor LoggedAccount(name: string = "a") {
+  input in1: int
+  input in2: int
+  a = new AccountManager()
+  log = new PgEventLog(federation="bank-actor", source=name, port="balance")
+  in1 -> a.in1
+  in2 -> a.in2
+  a.out -> log.in
+}
+
+federated reactor {
+  w1 = new FinitePeriodicSource(offset = 1 s, period = 1 s, value=100, repetitions=8)
+  w2 = new FinitePeriodicSource(offset = 2 s, period = 2 s, value=-200, repetitions=4)
+  a1 = new LoggedAccount(name="a1")
+  a2 = new LoggedAccount(name="a2")
+
+  w1.out ~> a1.in1
+  w2.out ~> a2.in2
+  w1.out ~> a2.in1
+  w2.out ~> a1.in2
+}

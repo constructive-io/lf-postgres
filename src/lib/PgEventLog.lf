@@ -1,0 +1,47 @@
+/**
+ * Appends every input to the `lf.events` table (pgpm module `lf-event-log`), keyed by the
+ * current tag. The connection comes from the standard PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE
+ * environment variables, so no connection string appears in the program.
+ *
+ * The insert is synchronous: the reaction returns after Postgres has the row.
+ */
+target C {
+  cmake-include: ["libpq.cmake"]
+}
+
+preamble {=
+  #include <libpq-fe.h>
+=}
+
+reactor PgEventLog(federation: string = "lf", source: string = "reactor", port: string = "out") {
+  input in: int
+  state conn: PGconn* = {= NULL =}
+
+  reaction(startup) {=
+    self->conn = PQconnectdb("");
+    if (PQstatus(self->conn) != CONNECTION_OK) {
+      lf_print_error_and_exit("PgEventLog: %s", PQerrorMessage(self->conn));
+    }
+  =}
+
+  reaction(in) {=
+    char t[24], m[12], v[24], p[24];
+    tag_t tag = lf_tag();
+    snprintf(t, sizeof t, "%lld", (long long)(tag.time - lf_time_start()));
+    snprintf(m, sizeof m, "%u", tag.microstep);
+    snprintf(v, sizeof v, "%d", in->value);
+    snprintf(p, sizeof p, "%lld", (long long)(lf_time_physical() - lf_time_start()));
+    const char* params[] = {self->federation, self->source, self->port, t, m, v, p};
+    PGresult* r = PQexecParams(self->conn,
+        "SELECT lf.append($1, $2, $3, $4::bigint, $5::int, $6::bigint, $7::bigint)",
+        7, NULL, params, NULL, NULL, 0);
+    if (PQresultStatus(r) != PGRES_TUPLES_OK) {
+      lf_print_error("PgEventLog: %s", PQerrorMessage(self->conn));
+    }
+    PQclear(r);
+  =}
+
+  reaction(shutdown) {=
+    if (self->conn) PQfinish(self->conn);
+  =}
+}

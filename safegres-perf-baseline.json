@@ -1,4 +1,11 @@
 {
   "version": 1,
-  "findings": []
+  "findings": [
+    {
+      "code": "X8",
+      "schema": "lf",
+      "table": "events",
+      "subject": "recorded_at"
+    }
+  ]
 }

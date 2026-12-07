@@ -1,3 +1,8 @@
 %syntax-version=1.0.0
 %project=lf-postgres
 %uri=lf-postgres
+
+schemas/lf 2017-08-11T08:11:51Z constructive <constructive@5b0c196eeb62> # add schemas/lf
+schemas/lf/tables/events [schemas/lf] 2017-08-11T08:11:51Z constructive <constructive@5b0c196eeb62> # add schemas/lf/tables/events
+schemas/lf/procedures/append [schemas/lf/tables/events] 2017-08-11T08:11:51Z constructive <constructive@5b0c196eeb62> # add schemas/lf/procedures/append
+schemas/lf/views/trace [schemas/lf/tables/events] 2017-08-11T08:11:51Z constructive <constructive@5b0c196eeb62> # add schemas/lf/views/trace
