@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-q() { psql -At -v federation="$fed" "$@"; }
+q() { psql -At -v ON_ERROR_STOP=1 -v federation="$fed" "$@"; }
 trace() { q <<< "SELECT md5(string_agg(format('%s|%s|%s|%s', logical_time, microstep, source, value), ',' ORDER BY logical_time, microstep, source)) FROM lf.events WHERE federation = :'federation'"; }
 count() { q <<< "SELECT count(*) FROM lf.events WHERE federation = :'federation'"; }
 reset() { q -q <<< "DELETE FROM lf.events WHERE federation = :'federation'"; }
