@@ -196,7 +196,7 @@ jobs:
           version: local
           comment: true
 
-  # Lingua Franca and Postgres in one loop: compile the bank federation with lfc,
+  # Lingua Franca and Postgres in one loop: compile the federations with lfc,
   # run it against the schema pgpm deployed, and check the logged trace in SQL.
   lingua-franca:
     name: Lingua Franca federation on Postgres
@@ -257,7 +257,7 @@ jobs:
       - name: Compile the federations
         run: make build
 
-      - name: Run the bank and verify its trace
+      - name: Run the examples and verify their traces
         run: make verify
 
       - name: Run the actor-style bank (report only)

@@ -27,11 +27,13 @@ Postgres only records. Lingua Franca still does all the coordination.
 | `src/lib/PgEventLog.lf` | C-target reactor: appends each input to `lf.events` at the current tag |
 | `src/BankLog.lf` | The [lf-demos](https://github.com/lf-lang/lf-demos/tree/main/federated-decentralized) bank with timestamped connections, logged |
 | `src/BankLogActor.lf` | The same bank with physical (actor-style) connections |
-| `src/check.sql` | Lists the tags where the two account managers disagree |
+| `src/GridLog.lf` | Step 3 of the [2026 hands-on tutorial](https://github.com/lf-lang/lf-tutorial-handson-2026) power grid, logged: managers that wait at most `maxwait` = 100 ms |
+| `src/BoundedLog.lf` | `BoundedUnavailability` from [cal-theorem](https://github.com/lf-lang/cal-theorem), ported to current LF syntax and logged |
+| `src/check.sql` | Lists the tags where the replicas of a federation disagree, or one logged nothing |
 | `src/check-actor.sql` | The same question for physical connections, compared by position instead of tag |
 | `packages/lf-postgres` | The schema, as the pgpm module [`@pgpm/lf-postgres`](./packages/lf-postgres), tested with [pgsql-test](https://www.npmjs.com/package/pgsql-test) |
 
-## Run the bank
+## Run the examples
 
 Needs [`lfc`](https://www.lf-lang.org/docs/installation) 0.13+, CMake, libpq headers
 (`libpq-dev` on Debian/Ubuntu), [`pgpm`](https://www.npmjs.com/package/pgpm) and a Postgres
@@ -39,10 +41,21 @@ reachable through the standard `PG*` variables.
 
 ```sh
 export PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=password
-make db build     # deploy the schema with pgpm, compile both federations
-make verify       # run the bank; check consistency, determinism and replay in SQL
+make db build     # deploy the schema with pgpm, compile the federations
+make verify       # run the examples; check consistency, determinism, replay and timing in SQL
 make run-actor check-actor   # the actor-style bank, and where its replicas disagree
 ```
+
+`make verify` runs three federations and checks each one's log:
+
+| Federation | What the log shows |
+| --- | --- |
+| `bank` | Managers that wait as long as needed agree at every tag, and answer about a second late |
+| `grid` | Managers that wait at most `maxwait` = 100 ms agree at every tag, and log every balance 100 ms after its tag |
+| `bounded` | Two replicas with a 30 ms unavailability bound agree at every tag, and answer every query exactly 30 ms later |
+
+Each is also run twice more: a second run must reproduce the trace, and a run over an
+existing log must write nothing new.
 
 ## Use it in your own program
 
@@ -59,7 +72,8 @@ a.out -> log.in
 Install the schema into a pgpm workspace with `pgpm install @pgpm/lf-postgres`, or deploy
 it from here with `make db`. `PgEventLog` connects with the `PG*` environment variables.
 
-`AccountManager.lf` and `FinitePeriodicSource.lf` are taken from lf-demos (BSD 2-Clause).
+`AccountManager.lf` and `FinitePeriodicSource.lf` are taken from lf-demos, `GridLog.lf` is
+adapted from lf-tutorial-handson-2026 and `BoundedLog.lf` from cal-theorem (all BSD 2-Clause).
 
 ## Developing
 

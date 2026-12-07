@@ -26,4 +26,20 @@ platform = "Native"
 
 [app.properties]
 
+[[app]]
+name = "GridLog"
+main = "src/GridLog.lf"
+target = "C"
+platform = "Native"
+
+[app.properties]
+
+[[app]]
+name = "BoundedLog"
+main = "src/BoundedLog.lf"
+target = "C"
+platform = "Native"
+
+[app.properties]
+
 [dependencies]
