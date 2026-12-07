@@ -15,11 +15,13 @@ build:
 run:
 	./bin/BankLog
 
+# Physical connections tag messages on arrival, so every run has its own tags: start clean.
 run-actor:
+	psql -qc "DELETE FROM lf.events WHERE federation = 'bank-actor'"
 	./bin/BankLogActor
 
 reset:
-	psql -qc "TRUNCATE lf.events"
+	psql -qc "DELETE FROM lf.events WHERE federation = 'bank'"
 
 # Fails unless the bank logged events and both managers agree at every tag.
 check:
@@ -28,7 +30,7 @@ check:
 	@test -z "$$(psql -At -v federation=bank -f src/check.sql)"
 
 check-actor:
-	@psql -v federation=bank-actor -f src/check.sql
+	@psql -v federation=bank-actor -f src/check-actor.sql
 
 # The claims the bank demo makes, each checked against the log of a real run.
 verify:

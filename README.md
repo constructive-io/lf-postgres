@@ -28,6 +28,7 @@ Postgres only records. Lingua Franca still does all the coordination.
 | `src/BankLog.lf` | The [lf-demos](https://github.com/lf-lang/lf-demos/tree/main/federated-decentralized) bank with timestamped connections, logged |
 | `src/BankLogActor.lf` | The same bank with physical (actor-style) connections |
 | `src/check.sql` | Lists the tags where the two account managers disagree |
+| `src/check-actor.sql` | The same question for physical connections, compared by position instead of tag |
 | `packages/lf-postgres` | The schema, as the pgpm module [`@pgpm/lf-postgres`](./packages/lf-postgres), tested with [pgsql-test](https://www.npmjs.com/package/pgsql-test) |
 
 ## Run the bank
