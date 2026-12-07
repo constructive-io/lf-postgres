@@ -1,6 +1,6 @@
 {
   "name": "@pgpm/lf-postgres",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Dan Lynch <pyramation@gmail.com>",
   "description": "Tag-keyed Postgres event log for Lingua Franca federations",
   "homepage": "https://github.com/constructive-io/lf-postgres",
